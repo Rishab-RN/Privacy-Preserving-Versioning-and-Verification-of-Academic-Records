@@ -17,7 +17,7 @@ data is untouched:
 | Duties    | Course teacher and SEE examiner duties, HoD and delegate duties, and S1's roster delegation, all matching `PILOT_WORLD` in `packages/access-matrix` |
 | Policy    | Each section's frozen assessment policy, `rvce-2022-itl-s1` version 1 (migration `0017`), and the S1/S2 validation delegations (migration `0018`)   |
 
-Apply migrations through `0022` first. From the repository root:
+Apply migrations through `0023` first. From the repository root:
 
 ```powershell
 npm run db:migrate
@@ -28,6 +28,11 @@ The first run writes random passwords to ignored `.runtime/pilot-accounts.json` 
 to ignored `.runtime/pilot-fixture.json`. A repeated run changes nothing. Existing passwords are
 verified and never reset; a conflicting fact stops the run without overwriting anything. Keep the
 accounts file private and out of screenshots.
+
+Sign in as `pilot:d1` to open **Academic oversight**. The session-scoped
+`GET /api/v1/pilot/oversight` route returns a row of offering counts for each department
+and term in the Dean's institution. Offerings belong to one stage each. The response carries
+institution, department and term identifiers and the counts.
 
 ## Try the roster
 

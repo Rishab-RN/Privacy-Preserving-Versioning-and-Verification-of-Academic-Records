@@ -1,8 +1,8 @@
-# Pilot demo: marks to a corrected result
+# Pilot demo from marks to private verification
 
-This walkthrough follows CD252IA section AI-A from marks entry to a published result, then to a
-paper-viewing correction. Everything is synthetic. Each step uses a different pilot account,
-and every person sees only the desks their duties allow under **Marks & results**.
+This walkthrough follows CD252IA section AI-A through marks entry, paper-viewing correction,
+final publication and private verification. Everything is synthetic. Switch pilot accounts
+as indicated to see the desks their duties allow under **Marks & results**.
 
 ## Before you start
 
@@ -14,6 +14,7 @@ npm run db:migrate
 
 ```powershell
 npm run pilot:setup
+npm run zk:setup
 ```
 
 If you have not created the restricted runtime identities yet, run `npm run access:setup` once
@@ -56,16 +57,20 @@ Things the screens refuse, as the API does:
 - Final publication waits while any correction request is undecided.
 - After final publication, paper viewing is closed.
 
-After step 9, SYN24AI003 can open **Private proofs** and request a grade-threshold credential
-for the corrected record, when the ZK setup (`npm run zk:setup`) is configured.
+12. As SYN24AI003, open **Private proofs**. Select CD252IA version 2, issue a
+    credential, enter a minimum of 7.00 grade points, and consent to generate the proof.
+13. Open the public verifier at `/verify`, paste the proof JSON, and verify it.
+    The result reads **Verified · threshold met**. Each challenge can be accepted once.
+14. Sign in as `pilot:d1` and open **Academic oversight**. AI shows one final and
+    one unpublished offering. IS shows one unpublished offering.
 
 ## Automated journey
 
 `tests/browser/pilot.spec.ts` runs these steps in a real browser as part of `npm run test:web`,
 apart from step 6 and the provisional check in step 9 (the integration tests cover both).
 
-- It uses its own API and web preview processes and signs in nine times.
-- It keeps its API requests under 90, since the API allows 100 a minute per address.
+- It uses its own API and web preview processes and signs in ten times.
+- It checks that it stays within the 100-request API allowance.
 - It saves screenshots to `.runtime/frontend-evidence/pilot-*.png`.
 
 CI runs `npm run pilot:setup` first. Locally, the journey skips itself when AI-A already has

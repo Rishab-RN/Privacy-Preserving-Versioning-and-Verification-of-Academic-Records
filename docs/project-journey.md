@@ -1133,6 +1133,26 @@ checks passed with `0022` applied. Locally, 89 of 90 integration checks passed; 
 private-proof check again needs the ZK ceremony that CI provides. The browser journey passed
 against a disposable local database.
 
+## 2026-12-03 — Pilot release closeout
+
+The release branch starts from merged final publication (`c2574b3`).
+Migration `0023` gives Dean Academics a read-only publication report with offering
+counts per department and term. The database checks the live institution role,
+and the endpoint returns no student identifiers or marks. Integration coverage
+checks the response shape, unauthenticated and wrong-role requests, and the
+transition from provisional to final.
+
+The browser journey now includes a real threshold proof from CD252IA version 2
+after final publication and the Dean's oversight view. CI requires a fresh
+synthetic pilot and checks the request budget. The journey logs its elapsed
+time as one end-to-end observation. The [release guide](development/release.md)
+links the reproducible checks and states the scope of the synthetic pilot.
+The [normalization appendix](architecture/pilot-normalization.md) covers the
+18 roster and assessment relations added since the original schema review.
+
+The migration applied to the backed-up local development database, all 45
+isolated SQL checks passed, and the production build succeeded.
+
 ## Entry format
 
 For future milestones, record the date, concrete outcome, important decision and

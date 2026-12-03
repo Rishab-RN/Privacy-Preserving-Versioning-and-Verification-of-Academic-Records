@@ -13,7 +13,8 @@ The [normalization review](normalization.md) covers the forward BCNF decompositi
 in migrations `0008`/`0009` and the `0010`-`0012` transparency/private-proof extensions: 31 domain tables, candidate keys, identified
 functional dependencies, explicit 1NF/2NF/3NF/BCNF results and lossless reconstruction
 through read views. It supersedes the earlier twenty-table physical-exception
-analysis. Migration/upgrade/runtime acceptance and rollout are tracked separately
+analysis. The [pilot normalization appendix](pilot-normalization.md) covers the roster
+and assessment relations added for marks and results. Migration/upgrade/runtime acceptance and rollout are tracked separately
 in the journey; a table classification alone does not prove runtime integrity.
 
 The [transparency log](transparency-log.md) adds transactional institutional order,

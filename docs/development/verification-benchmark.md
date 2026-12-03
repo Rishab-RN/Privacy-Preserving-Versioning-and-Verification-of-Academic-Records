@@ -25,6 +25,12 @@ Use a clean checkout and compare multiple runs on the same hardware to assess
 variation. Synthetic Merkle entries contain no student data. The sizes describe
 commitments in memory and cannot be interpreted as database storage.
 
-Week 11 also needs end-to-end timings and recovery measurements. The
-[provenance benchmark](provenance-demo.md) and [anomaly evaluation](anomaly-demo.md)
-have separate workload definitions.
+For an end-to-end smoke measurement on a fresh synthetic pilot, run the browser
+journey on its own. Its console summary counts API requests and measures elapsed
+time from the first sign-in through publication, private proof verification and
+the oversight screen. Browser startup and fixture provisioning take place before
+the measurement. Use `--reporter=json` with `PLAYWRIGHT_JSON_OUTPUT_FILE` to retain
+the individual step durations. Each clean run is one interactive observation.
+The [provenance benchmark](provenance-demo.md) and [anomaly evaluation](anomaly-demo.md)
+use separate workloads. See the [recovery scenarios](integrated-verification-demo.md)
+for failure-injection checks of the asynchronous projections.

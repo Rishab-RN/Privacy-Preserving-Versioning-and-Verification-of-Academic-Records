@@ -64,9 +64,8 @@ The default address is `http://127.0.0.1:4000`, configured by `API_HOST` and
 Invoke-RestMethod http://127.0.0.1:4000/health/live
 ```
 
-This endpoint checks the running API process. It does not establish database
-connectivity, authentication or academic workflow readiness. The API does not yet
-issue academic records or implement corrections or credential verification.
+This endpoint checks the running API process. Use the
+[release walkthrough](release.md) to check authentication and the live workflows.
 
 To run the compiled API after a successful build:
 

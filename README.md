@@ -3,29 +3,21 @@
 A DBMS project exploring how academic records can be corrected, audited and shared
 with verifiers while limiting unnecessary disclosure of student information.
 
-**Current phase — Week 10 integrated verification and recovery.**
-Scoped record changes now feed a transactionally ordered institutional log.
-Canonical salted commitments, signed checkpoints, inclusion/consistency proofs and
-an offline verifier complement the recoverable MongoDB worker. A separate operator
-audits actual workflow facts and evidence. Students can now prove an approved
-course grade meets a consented threshold without disclosing the exact grade.
-Browser-local Groth16 proving, issuer-bound commitments, SQL persistence,
-revocation/supersession, one-use online acceptance and the public verifier are
-connected. Setup uses a single-operator **local development ceremony**, requiring
-independent review before adversarial deployment. The responsive React workspace
-also connects sign-in, scoped transcripts, evidence and registrar reviews to the
-live API. Record timelines show recorded and effective dates for each revision.
-Students preview the fields in their grade proof. Verifiers can check a signed
-issuance proof and see that result alongside the live status and check time.
-Neo4j traces accepted revisions to approval actors and evidence and reports how
-far the graph has caught up. The anomaly review ranks approved corrections using
-Python Isolation Forest and Neo4j relationship counts. It shows the model version,
-freshness and feature explanations. See the [anomaly demo](docs/development/anomaly-demo.md).
-Reviewers can now check signed approval evidence against SQL and a retained
-checkpoint alongside the graph and model panels. See the
-[integrated demo](docs/development/integrated-verification-demo.md).
-The selected academic bounds and approval rules remain subject to institutional
-policy review.
+The synthetic academic pilot covers CIE and SEE marks entry, delegated validation,
+department approval, provisional publication, paper-viewing revaluation, and final
+publication. Students see their current and historical records. The Dean Academics
+desk shows publication progress across departments using offering counts.
+
+Approved corrections are versioned in PostgreSQL and projected to MongoDB through
+a recoverable worker. An institutional transparency log signs Merkle checkpoints
+for offline verification. Neo4j traces approvals to their actors and evidence.
+Python Isolation Forest ranks corrections for review with rule and graph context.
+Students can generate a browser-local Groth16 proof that an eligible grade meets
+a threshold, and a verifier can check current credential status online.
+
+Start with the [pilot walkthrough](docs/development/pilot-demo.md) and the
+[release guide](docs/development/release.md). The pilot uses synthetic data, a
+local proving ceremony, and institutional policy assumptions documented for review.
 
 ## Problem
 
@@ -76,9 +68,9 @@ does not establish currentness.
 
 The owner's physical BCNF requirement is addressed through forward migrations
 `0008`/`0009`, with normalized transparency/private-proof relations in `0010`-`0012`.
-The [normalization analysis](docs/architecture/normalization.md) covers 31 domain
-tables and two metadata tables. Existing migrations, credential files and academic
-history are preserved; actual validation/rollout evidence is in the journey.
+The [core normalization analysis](docs/architecture/normalization.md) covers 31 domain
+tables and two metadata tables. The [pilot appendix](docs/architecture/pilot-normalization.md)
+covers the additional assessment and roster relations.
 
 See [required capabilities](docs/architecture/required-capabilities.md) for the
 mandatory responsibilities and acceptance criteria. Deterministic tamper checks
