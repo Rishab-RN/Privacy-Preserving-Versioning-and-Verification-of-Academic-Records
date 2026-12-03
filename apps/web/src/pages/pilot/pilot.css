@@ -113,6 +113,38 @@
   margin: 0;
   font-size: 15px;
 }
+.pilot-progress-bar {
+  display: flex;
+  overflow: hidden;
+  height: 8px;
+  border-radius: 8px;
+  margin-block: 16px;
+}
+.pilot-progress-bar [data-status='awaitingProvisional'] {
+  background: #dce1d6;
+}
+.pilot-progress-bar [data-status='provisional'] {
+  background: #b17e3f;
+}
+.pilot-progress-bar [data-status='final'] {
+  background: #557544;
+}
+.pilot-progress dl {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  font-size: 13px;
+}
+.pilot-progress dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.pilot-progress dd {
+  margin: 0;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
 .pilot-letter {
   font-size: 40px;
   font-weight: 700;

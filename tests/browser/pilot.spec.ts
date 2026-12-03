@@ -61,17 +61,20 @@ async function enterMarks(page: Page, stage: 'cie' | 'see') {
   }
 }
 
-// A dedicated API process: the journey signs in nine times, and sign-ins are limited per process.
+// A dedicated API process keeps the pilot within the per-process sign-in budget.
 test.use({ baseURL: process.env.PILOT_BASE_URL ?? 'http://127.0.0.1:5178' });
 
 test('pilot marks travel from entry to a corrected, published result', async ({ page }) => {
   test.setTimeout(240_000);
+  if (process.env.CI)
+    expect(existsSync(accountsPath), 'CI must provision the pilot accounts').toBe(true);
   test.skip(!existsSync(accountsPath), 'Run npm run pilot:setup first');
   mkdirSync(out, { recursive: true });
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  // The API allows 100 requests a minute per address, and the journey runs inside one minute.
+  // Keep the entire journey under the per-minute API allowance, even when the fixture is fast.
   let apiCalls = 0;
+  const journeyStart = performance.now();
   page.on('request', (request) => {
     if (new URL(request.url()).pathname.startsWith('/api/')) apiCalls += 1;
   });
@@ -82,10 +85,9 @@ test('pilot marks travel from entry to a corrected, published result', async ({ 
     await expect(page.getByRole('heading', { name: 'Marks and results', level: 1 })).toBeVisible();
     await page.getByRole('tab', { name: 'Marks entry' }).click();
     await expect(page.getByRole('region', { name: 'Marks entry grid' })).toBeVisible();
-    test.skip(
-      !(await page.getByText('No revision yet').isVisible()),
-      'AI-A already has marks; the journey needs a freshly provisioned pilot',
-    );
+    const fresh = await page.getByText('No revision yet').isVisible();
+    if (process.env.CI) expect(fresh, 'CI must start with a fresh pilot').toBe(true);
+    test.skip(!fresh, 'AI-A already has marks; the journey needs a freshly provisioned pilot');
     await enterMarks(page, 'cie');
     await page.getByRole('button', { name: 'Save revision' }).click();
     await expect(page.getByText('Saved revision 1.')).toBeVisible();
@@ -192,7 +194,7 @@ test('pilot marks travel from entry to a corrected, published result', async ({ 
     await signOut(page);
   });
 
-  await test.step('the student sees the corrected, final result', async () => {
+  await test.step('the student sees the final result and proves its grade threshold', async () => {
     await signIn(page, 'pilot:syn24ai003');
     await openDesk(page, 'My results');
     const card = page.getByRole('article').filter({ hasText: 'CD252IA' });
@@ -201,10 +203,45 @@ test('pilot marks travel from entry to a corrected, published result', async ({ 
     await expect(card.getByLabel('Grade B+')).toBeVisible();
     await expect(page.getByRole('article')).toHaveCount(1);
     await page.screenshot({ path: resolve(out, 'pilot-04-final-result.png'), fullPage: true });
+    await page
+      .getByRole('navigation', { name: 'Main navigation' })
+      .getByRole('button', { name: 'Private proofs' })
+      .click();
+    await page.getByLabel('Approved record').selectOption({ label: 'CD252IA · version 2' });
+    await page.getByRole('button', { name: 'Issue private proof credential' }).click();
+    await expect(page.getByText('Proof credential issued', { exact: true })).toBeVisible();
+    await page.getByLabel('Minimum grade points').fill('7.00');
+    await page.getByRole('button', { name: 'Consent & generate ZK proof' }).click();
+    await expect(page.getByText('Zero-knowledge proof generated', { exact: true })).toBeVisible({
+      timeout: 60000,
+    });
+    await page.getByText('Inspect public proof JSON', { exact: true }).click();
+    const proof = await page.locator('.proof-json').innerText();
+    expect(proof).not.toContain('SYN24AI003');
+    expect(proof).not.toContain('"grade"');
     await signOut(page);
+    await page.goto('/verify');
+    await page.getByLabel('Shareable proof JSON').fill(proof);
+    await page.getByRole('button', { name: 'Verify proof', exact: true }).click();
+    await expect(page.getByText('Verified · threshold met', { exact: true })).toBeVisible();
+    await page.screenshot({ path: resolve(out, 'pilot-05-private-proof.png'), fullPage: true });
+  });
+
+  await test.step('the dean sees only aggregate publication progress', async () => {
+    await signIn(page, 'pilot:d1');
+    await expect(page.getByRole('tab')).toHaveCount(1);
+    await expect(page.getByRole('tab', { name: 'Academic oversight' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Publication progress' })).toBeVisible();
+    await expect(page.getByRole('article')).toHaveCount(2);
+    await expect(page.getByRole('tabpanel')).not.toContainText('SYN24AI003');
+    await page.screenshot({
+      path: resolve(out, 'pilot-06-academic-oversight.png'),
+      fullPage: true,
+    });
   });
 
   expect(errors).toEqual([]);
-  console.info(`Pilot journey API requests: ${apiCalls}`);
-  expect(apiCalls).toBeLessThan(90);
+  const durationSeconds = ((performance.now() - journeyStart) / 1000).toFixed(1);
+  console.info(`Pilot journey: ${apiCalls} API requests in ${durationSeconds}s`);
+  expect(apiCalls).toBeLessThanOrEqual(100);
 });

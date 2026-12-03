@@ -377,6 +377,7 @@ export function Workspace({
             <PilotDesk
               api={api}
               student={hasStudentRole}
+              dean={session.principal.roles.some(({ role }) => role === 'dean_academics')}
               openRequest={(id) => {
                 remember(id);
                 navigate('Review');

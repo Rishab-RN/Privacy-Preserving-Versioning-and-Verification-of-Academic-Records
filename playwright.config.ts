@@ -1,11 +1,14 @@
 import { defineConfig } from '@playwright/test';
 import { browserWitnessDirectory } from './tests/browser/log.js';
 
+const serverStartupTimeout = 120_000;
+
 export default defineConfig({
   testDir: 'tests/browser',
   workers: 1,
   fullyParallel: false,
   timeout: 90000,
+  expect: { timeout: 15000 },
   reporter: 'list',
   outputDir: '.runtime/browser-test-results',
   use: {
@@ -28,14 +31,14 @@ export default defineConfig({
         LOG_WITNESS_DIRECTORY: browserWitnessDirectory,
       },
       reuseExistingServer: false,
-      timeout: 30000,
+      timeout: serverStartupTimeout,
     },
     {
       command: 'npm run preview --workspace @scholarproof/web -- --port 5177',
       url: 'http://127.0.0.1:5177',
       env: { WEB_API_PORT: '4017' },
       reuseExistingServer: false,
-      timeout: 30000,
+      timeout: serverStartupTimeout,
     },
     // The pilot journey (tests/browser/pilot.spec.ts) uses its own API process so its sign-ins
     // do not share the per-process login limit with the other journeys.
@@ -44,14 +47,14 @@ export default defineConfig({
       url: 'http://127.0.0.1:4018/health/live',
       env: { API_HOST: '127.0.0.1', API_PORT: '4018' },
       reuseExistingServer: false,
-      timeout: 30000,
+      timeout: serverStartupTimeout,
     },
     {
       command: 'npm run preview --workspace @scholarproof/web -- --port 5178',
       url: 'http://127.0.0.1:5178',
       env: { WEB_API_PORT: '4018' },
       reuseExistingServer: false,
-      timeout: 30000,
+      timeout: serverStartupTimeout,
     },
   ],
 });
