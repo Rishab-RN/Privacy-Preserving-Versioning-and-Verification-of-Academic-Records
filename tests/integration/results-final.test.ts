@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import type {
   PilotFinalizeResult,
   PilotPublication,
+  PilotPublicationProgress,
   PilotPvpProposal,
   PilotStudentResult,
 } from '@scholarproof/contracts';
@@ -88,6 +89,20 @@ test('final publication closes paper viewing without new grade rows', async (t) 
   });
 
   await t.test('final publication fixes current versions without new grade rows', async () => {
+    const oversight = async () => {
+      const result = await call<{ departments: PilotPublicationProgress[] }>(
+        'GET',
+        '/pilot/oversight',
+        'D1',
+      );
+      assert.equal(result.status, 200);
+      return result.json.departments.find(
+        (row) => row.awaitingProvisional + row.provisional + row.final === 2,
+      );
+    };
+    const beforeFinal = await oversight();
+    assert.ok(beforeFinal);
+    assert.equal(beforeFinal.provisional, 1);
     const versions = async () =>
       (
         await admin.query<{ count: string }>(
@@ -113,6 +128,7 @@ test('final publication closes paper viewing without new grade rows', async (t) 
     );
     assert.equal((await finalize('P2')).code, 'ALREADY_FINAL');
     assert.equal(await versions(), versionsBefore, 'final publication adds no grade versions');
+    assert.deepEqual(await oversight(), { ...beforeFinal, provisional: 0, final: 1 });
 
     const final = await view();
     assert.equal(final.final?.publisherSubject, 'pilot:p1');

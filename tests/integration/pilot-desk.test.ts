@@ -62,6 +62,34 @@ test('pilot desks show each persona only the duties they hold', async (t) => {
   for (const persona of ['D1', 'ST1']) assert.deepEqual(await desk(persona), {}, persona);
   assert.equal((await call('GET', '/pilot/desk', null)).status, 401);
 
+  const overview = await call<{
+    departments: { awaitingProvisional: number; provisional: number; final: number }[];
+  }>('GET', '/pilot/oversight', 'D1');
+  assert.equal(overview.status, 200);
+  assert.deepEqual(
+    overview.json.departments
+      .map(
+        ({ awaitingProvisional, provisional, final }) => awaitingProvisional + provisional + final,
+      )
+      .sort(),
+    [1, 2],
+  );
+  for (const row of overview.json.departments) {
+    assert.deepEqual(Object.keys(row).sort(), [
+      'awaitingProvisional',
+      'departmentCode',
+      'final',
+      'institutionId',
+      'provisional',
+      'termCode',
+    ]);
+  }
+  for (const persona of ['F1', 'E1', 'H1', 'S1', 'P1', 'R1', 'ST1']) {
+    assert.equal((await call('GET', '/pilot/oversight', persona)).status, 403, persona);
+  }
+  assert.equal((await call('GET', '/pilot/oversight', null)).status, 401);
+  assert.equal((await call('GET', '/pilot/oversight?institutionId=other', 'D1')).status, 400);
+
   const form = (persona: string, key: string, stage: string) =>
     call<PilotEntryForm>(
       'GET',

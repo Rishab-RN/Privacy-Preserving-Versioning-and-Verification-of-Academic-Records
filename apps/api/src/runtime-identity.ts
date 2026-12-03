@@ -136,6 +136,7 @@ export async function assertSafeSqlIdentity(sql: Sql): Promise<void> {
           'assessment.propose_pvp(text,uuid,uuid,integer,uuid,jsonb,numeric,text,text)',
           'assessment.my_desk(text)',
           'assessment.finalize_results(text,uuid)',
+          'assessment.dean_overview(text)',
         ],
       ],
     );

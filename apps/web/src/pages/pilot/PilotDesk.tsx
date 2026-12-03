@@ -7,6 +7,7 @@ import { DepartmentReview } from './DepartmentReview.js';
 import { ExamOffice } from './ExamOffice.js';
 import { MarksEntry } from './MarksEntry.js';
 import { MyResults } from './MyResults.js';
+import { Oversight } from './Oversight.js';
 import { PaperViewing } from './PaperViewing.js';
 import { Publication, Results } from './Publication.js';
 import './pilot.css';
@@ -18,7 +19,8 @@ type Tab =
   | 'Publication'
   | 'Results'
   | 'Paper viewing'
-  | 'My results';
+  | 'My results'
+  | 'Academic oversight';
 
 /**
  * The marks-to-results pilot. Each person sees only the desks their duties allow; the API
@@ -27,10 +29,12 @@ type Tab =
 export function PilotDesk({
   api,
   student,
+  dean,
   openRequest,
 }: {
   api: Api;
   student: boolean;
+  dean: boolean;
   openRequest: (requestId: string) => void;
 }) {
   const [offerings, setOfferings] = useState<PilotDeskOffering[] | null>(null);
@@ -61,6 +65,7 @@ export function PilotDesk({
     ['Paper viewing', where((o) => o.corrects && o.published)],
   ];
   const tabs: Tab[] = [
+    ...(dean ? (['Academic oversight'] as const) : []),
     ...desks.filter(([, list]) => list.length > 0).map(([name]) => name),
     ...(student ? (['My results'] as const) : []),
   ];
@@ -106,6 +111,7 @@ export function PilotDesk({
           <PaperViewing api={api} offerings={scoped(active)} openRequest={openRequest} />
         )}
         {active === 'My results' && <MyResults api={api} />}
+        {active === 'Academic oversight' && <Oversight api={api} />}
       </div>
     </>
   );

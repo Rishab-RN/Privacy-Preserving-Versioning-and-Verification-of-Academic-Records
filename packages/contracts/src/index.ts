@@ -248,6 +248,15 @@ export interface PilotStudentResult extends PilotCourseResult {
 }
 
 /** What the caller may do on one pilot offering; the API still decides every request. */
+export interface PilotPublicationProgress {
+  institutionId: string;
+  departmentCode: string;
+  termCode: string;
+  awaitingProvisional: number;
+  provisional: number;
+  final: number;
+}
+
 export interface PilotDeskOffering {
   offeringId: string;
   courseCode: string;

@@ -1,5 +1,9 @@
 import type { Router } from 'express';
-import type { PilotDeskOffering, PilotEntryForm } from '@scholarproof/contracts';
+import type {
+  PilotDeskOffering,
+  PilotEntryForm,
+  PilotPublicationProgress,
+} from '@scholarproof/contracts';
 import { z } from 'zod';
 import { batchFailure } from './assessment-batches.js';
 import { parse, uuid } from './inputs.js';
@@ -27,6 +31,20 @@ export function installPilotDeskRoutes(router: Router, platform: Platform) {
       )
       .catch(batchFailure);
     response.json({ offerings: rows });
+  });
+
+  router.get('/pilot/oversight', async (request, response) => {
+    const { digest } = await platform.authenticate(request.get('authorization'));
+    parse(noQuery, request.query);
+    const { rows } = await sql()
+      .query<PilotPublicationProgress>(
+        `SELECT institution_id AS "institutionId", department_code AS "departmentCode",
+           term_code AS "termCode", awaiting_provisional AS "awaitingProvisional", provisional, final
+         FROM assessment.dean_overview($1)`,
+        [digest],
+      )
+      .catch(batchFailure);
+    response.json({ departments: rows });
   });
 
   router.get('/pilot/offerings/:offeringId/entry-form/:stage', async (request, response) => {
